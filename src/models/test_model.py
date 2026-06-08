@@ -4,7 +4,7 @@ from sklearn.preprocessing import LabelEncoder
 import os
 
 # Load enriched data
-df = pd.read_csv("f1_data_enriched.csv")
+df = pd.read_csv("data/processed/f1_data_enriched.csv")
 df = df[df['Year'] >= 2019].copy() # Filter to start from 2019 (provides history for 2021 predictions)
 
 # ── Clean & Basic Preprocessing ───────────────────────────
@@ -107,7 +107,7 @@ df['driver_recent_avg_pos'] = df.groupby('Abbreviation')['Position'].transform(
 ).fillna(20)
 
 # Recent Form (Hot Streak - last 3 races)
-df['driver_hot_form'] = df.groupby('Abbreviation')['Position'].transform(
+df['driver_momentum'] = df.groupby('Abbreviation')['Position'].transform(
     lambda x: x.shift().rolling(3, min_periods=1).mean()
 ).fillna(20)
 
@@ -124,6 +124,9 @@ df['pos_gain'] = df['GridPosition'] - df['Position']
 df['lagged_pos_gain'] = df.groupby('Abbreviation')['pos_gain'].transform(
     lambda x: x.shift().expanding().mean()
 ).fillna(0)
+
+# Current race Weather Impact
+df['is_raining'] = (df['rain_probability'] > 0).astype(int)
 
 # ── LOG TRANSFORMATION & INTERACTIONS ────────────────────
 # P1->P2 is bigger than P10->P11. Log scale captures this.
@@ -156,8 +159,8 @@ data = df[[
     'driver_recent_avg_pos', 'driver_wet_avg_pos',
     'lagged_Position', 'lagged_safety_car_laps', 'lagged_rain_probability',
     'grid_team_interaction',
-    'driver_hot_form', 'lagged_teammate_diff', 'lagged_pos_gain',
-    'Event_encoded', 'CircuitType_encoded'
+    'driver_momentum', 'lagged_teammate_diff', 'lagged_pos_gain',
+    'is_raining', 'Event_encoded', 'CircuitType_encoded'
 ]].copy()
 
 data.columns = [
@@ -167,10 +170,10 @@ data.columns = [
     'driver_win_rate', 'driver_avg_pos',
     'team_avg_pos',
     'driver_recent_avg_pos', 'driver_wet_avg_pos',
-    'track_avg_pos', 'track_avg_sc_laps', 'track_rain_prob',
+    'driver_track_history', 'track_avg_sc_laps', 'track_rain_prob',
     'grid_team_interaction',
-    'driver_hot_form', 'teammate_diff', 'pos_gain_avg',
-    'Event_encoded', 'CircuitType_encoded'
+    'driver_momentum', 'teammate_diff', 'pos_gain_avg',
+    'is_raining', 'Event_encoded', 'CircuitType_encoded'
 ]
 
 train = data[data['Year'] < 2022].copy()

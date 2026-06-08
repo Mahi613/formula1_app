@@ -15,15 +15,16 @@ if __name__ == "__main__":
     print("═" * 30)
     
     # 1. Enrich data (Mandatory for new years)
-    run_script("enrich_f1_data.py")
+    run_script("src/data/enrich_f1_data.py")
 
     # 2. Process data and generate features
-    run_script("test.py")
+    run_script("src/models/test_model.py")
 
     # 3. Hyperparameter Tuning
-    run_script("tune_model.py")
+    run_script("src/models/tune_model.py")
 
     # 4. Train and evaluate
-    run_script("mainn.py")
+    run_script("src/models/train.py")
+
 
     print("\n🎉 Pipeline execution finished!")

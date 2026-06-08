@@ -22,8 +22,8 @@ def get_stack_model():
         )
     return None
 
-train_df = pd.read_csv("train.csv")
-test_df = pd.read_csv("test.csv")
+train_df = pd.read_csv("data/raw/train.csv")
+test_df = pd.read_csv("data/raw/test.csv")
 full_data = pd.concat([train_df, test_df], ignore_index=True)
 
 year = 2024

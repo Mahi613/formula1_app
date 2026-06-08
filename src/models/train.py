@@ -12,16 +12,16 @@ from lightgbm import LGBMRegressor
 import os
 
 # ── Load data ──────────────────────────────────────────
-if not os.path.exists("train.csv") or not os.path.exists("test.csv"):
+if not os.path.exists("data/raw/train.csv") or not os.path.exists("data/raw/test.csv"):
     print("❌ train.csv or test.csv missing. Please run test.py first.")
     exit()
 
-train = pd.read_csv("train.csv")
-test  = pd.read_csv("test.csv")
+train = pd.read_csv("data/raw/train.csv")
+test  = pd.read_csv("data/raw/test.csv")
 full_data = pd.concat([train, test], ignore_index=True)
 
 target_col = 'Target' 
-feature_cols = [c for c in full_data.columns if c not in ['Year', 'Round', 'Abbreviation', 'Position', 'Target', 'GridPosition', 'driver_recent_avg_pos']]
+feature_cols = [c for c in full_data.columns if c not in ['Year', 'Round', 'Abbreviation', 'Position', 'Target', 'GridPosition', 'driver_recent_avg_pos', 'log_grid_pos', 'grid_team_interaction']]
 
 def get_stack_model():
     # Try to load tuned params
@@ -160,3 +160,9 @@ plt.title(f'Feature Importance (Training up to {latest_year-1})', fontsize=14)
 plt.tight_layout()
 plt.savefig("feature_importance_refined.png")
 print("\n✅ Feature importance saved to feature_importance_refined.png")
+import joblib
+import os
+
+os.makedirs("models_saved", exist_ok=True)
+
+joblib.dump(model, "models_saved/model.pkl")

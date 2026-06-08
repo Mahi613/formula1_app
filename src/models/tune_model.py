@@ -10,8 +10,8 @@ from sklearn.metrics import mean_squared_error
 import json
 
 # Load data
-train_df = pd.read_csv("train.csv")
-test_df = pd.read_csv("test.csv")
+train_df = pd.read_csv("data/raw/train.csv")
+test_df = pd.read_csv("data/raw/test.csv")
 full_data = pd.concat([train_df, test_df], ignore_index=True)
 
 # We'll tune on 2021-2023 and validate on 2024

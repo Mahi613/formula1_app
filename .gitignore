@@ -1,0 +1,5 @@
+cache/
+*.sqlite
+*.pkl
+__pycache__/
+.env 

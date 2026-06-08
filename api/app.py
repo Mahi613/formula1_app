@@ -10,6 +10,8 @@ from scipy.stats import spearmanr
 import os
 import json
 import plotly.express as px
+import joblib
+
 
 # Set Page Config
 st.set_page_config(page_title="F1 Race Predictor", page_icon="🏎️", layout="wide")
@@ -51,14 +53,14 @@ st.markdown("""
 # ── LOAD DATA ──────────────────────────────────────────
 @st.cache_data
 def load_data():
-    if not os.path.exists("train.csv") or not os.path.exists("test.csv"):
+    if not os.path.exists("data/raw/train.csv") or not os.path.exists("data/raw/test.csv"):
         return None, None
-    train = pd.read_csv("train.csv")
-    test = pd.read_csv("test.csv")
+    train = pd.read_csv("data/raw/train.csv")
+    test = pd.read_csv("data/raw/test.csv")
     
     # We need FullName which might be in enriched but not in train/test
     # Let's merge it back from enriched
-    enriched = pd.read_csv("f1_data_enriched.csv")[['Year', 'Round', 'Abbreviation', 'FullName']].drop_duplicates()
+    enriched = pd.read_csv("data/processed/f1_data_enriched.csv")[['Year', 'Round', 'Abbreviation', 'FullName', 'event_name']].drop_duplicates()
     
     full_data = pd.concat([train, test], ignore_index=True)
     full_data = full_data.merge(enriched, on=['Year', 'Round', 'Abbreviation'], how='left')
@@ -75,13 +77,13 @@ def load_data():
     }
     full_data['FullName'] = full_data['FullName'].replace(name_mapping)
         
-    return full_data, [c for c in full_data.columns if c not in ['Year', 'Round', 'Abbreviation', 'FullName', 'Position', 'Target', 'GridPosition', 'driver_recent_avg_pos']]
+    return full_data, [c for c in full_data.columns if c not in ['Year', 'Round', 'Abbreviation', 'FullName', 'event_name', 'Position', 'Target', 'GridPosition', 'driver_recent_avg_pos', 'log_grid_pos', 'grid_team_interaction']]
 
 full_data, feature_cols = load_data()
 
 def get_stack_model():
-    if os.path.exists('best_params.json'):
-        with open('best_params.json', 'r') as f:
+    if os.path.exists('src/config/best_params.json'):
+        with open('src/config/best_params.json', 'r') as f:
             best = json.load(f)
         return StackingRegressor(
             estimators=[
@@ -138,7 +140,14 @@ years = [y for y in years if y >= 2021]
 selected_year = st.sidebar.selectbox("Season", years, index=0)
 
 rounds = sorted(full_data[full_data['Year'] == selected_year]['Round'].unique())
-selected_round = st.sidebar.selectbox("Round", rounds, index=0)
+round_to_event = dict(zip(full_data[full_data['Year'] == selected_year]['Round'], full_data[full_data['Year'] == selected_year]['event_name']))
+
+selected_round = st.sidebar.selectbox(
+    "Round", 
+    rounds, 
+    index=0,
+    format_func=lambda x: f"Round {x} - {round_to_event.get(x, 'Unknown Track')}"
+)
 season_data = full_data[full_data['Year'] == selected_year]
 winners_list = season_data[season_data['Position'] == 1][['Round', 'FullName']].drop_duplicates(['Round']).sort_values('Round')
 winners_list.columns = ['Rd', 'Winner']
@@ -167,7 +176,8 @@ if test_data is not None:
     podium_pred = set(test_data.iloc[:3]['FullName'])
     col3.metric("Podium Hits", f"{len(podium_actual.intersection(podium_pred))}/3", help="Number of drivers correctly predicted to finish in the top 3 (regardless of exact order).")
 
-    st.markdown(f"### 🏁 {selected_year} Round {selected_round} Results")
+    event_name_display = round_to_event.get(selected_round, f"Round {selected_round}")
+    st.markdown(f"### 🏁 {selected_year} {event_name_display} Results")
     
     if actual_winner != "N/A" and actual_winner != pred_winner:
         actual_winner_rank = (test_data['FullName'] == actual_winner).values.argmax() + 1
@@ -211,7 +221,7 @@ if test_data is not None:
     with tab2:
         top_plot_df = display_df.head(8)
         fig = px.pie(top_plot_df, values='Win Confidence', names='Driver Name', 
-                     title=f"Top 8 Win Probability - {selected_year} Round {selected_round}", 
+                     title=f"Top 8 Win Probability - {selected_year} {event_name_display}", 
                      hole=0.4,
                      color_discrete_sequence=px.colors.sequential.RdBu)
         fig.update_traces(textinfo='percent+label', textposition='inside')
@@ -245,3 +255,4 @@ if test_data is not None:
 
 else:
     st.warning("Not enough historical data to generate predictions for this selection.")
+model = joblib.load("models_saved/model.pkl")

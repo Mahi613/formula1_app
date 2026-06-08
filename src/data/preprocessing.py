@@ -14,8 +14,8 @@ fastf1.Cache.enable_cache('cache')
 years = [2021, 2022, 2023, 2024, 2025]
 
 # ✅ Load existing dataset if present
-if os.path.exists('f1_data.csv'):
-    df_existing = pd.read_csv('f1_data.csv')
+if os.path.exists('data/raw/f1_data.csv'):
+    df_existing = pd.read_csv('data/raw/f1_data.csv')
     processed = set(zip(df_existing['Year'], df_existing['Round']))
 else:
     df_existing = pd.DataFrame()
@@ -46,9 +46,9 @@ for year in years:
 
                 # ✅ Save immediately (no data loss)
                 results.to_csv(
-                    'f1_data.csv',
+                    'data/raw/f1_data.csv',
                     mode='a',
-                    header=not os.path.exists('f1_data.csv'),
+                    header=not os.path.exists('data/raw/f1_data.csv'),
                     index=False
                 )
 
@@ -63,5 +63,5 @@ for year in years:
             print(f" Failed {year} Round {rnd}: {e}")
 
 # ✅ Load final dataset
-df = pd.read_csv('f1_data.csv')
+df = pd.read_csv('data/raw/f1_data.csv')
 print(df.head())

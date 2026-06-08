@@ -6,8 +6,8 @@ import time
 # ============================================================
 # CONFIG
 # ============================================================
-INPUT_CSV  = 'f1_data.csv'           # raw dataset
-OUTPUT_CSV = 'f1_data_enriched.csv'  # enriched output
+INPUT_CSV  = 'data/raw/f1_data.csv'           # raw dataset
+OUTPUT_CSV = 'data/processed/f1_data_enriched.csv'  # enriched output
 CACHE_DIR  = 'cache'
 # ============================================================
 

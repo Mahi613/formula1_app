@@ -27,7 +27,7 @@ st.markdown("""
         border-bottom: 1px solid rgba(128,128,128,0.2);
     }
     .f1-logo-clean {
-        width: 140px; 
+        widZth: 140px; 
         animation: fastSlideIn 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
     }
     .f1-title-clean {
@@ -255,4 +255,11 @@ if test_data is not None:
 
 else:
     st.warning("Not enough historical data to generate predictions for this selection.")
-model = joblib.load("models_saved/model.pkl")
+
+# Load pre-trained model using an absolute path to avoid directory mismatch
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODEL_PATH = os.path.join(BASE_DIR, "models_saved", "model.pkl")
+if os.path.exists(MODEL_PATH):
+    model = joblib.load(MODEL_PATH)
+else:
+    model = None

@@ -3,3 +3,4 @@ cache/
 *.pkl
 __pycache__/
 .env 
+!models_saved/model.pkl
